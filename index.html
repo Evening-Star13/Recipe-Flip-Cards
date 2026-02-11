@@ -1,0 +1,115 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Recipe Flip Cards</title>
+    <link rel="stylesheet" href="style.css" />
+  </head>
+  <body>
+    <main>
+      <div
+        class="card-container"
+        tabindex="0"
+        role="list"
+        aria-label="Recipe cards"
+      >
+        <!-- Overlay nav -->
+        <div class="card-overlay">
+          <button class="card-nav prev" aria-label="Previous recipe">◀</button>
+          <button class="card-nav next" aria-label="Next recipe">▶</button>
+        </div>
+      </div>
+
+      <!-- Top controls: file load -->
+      <div class="bottom-controls">
+        <button id="load-recipes" class="load-recipes">Load recipes</button>
+        <button id="delete-recipes" class="delete-recipes">
+          Delete all recipes
+        </button>
+        <input
+          id="recipes-file"
+          type="file"
+          accept=".json,application/json"
+          style="display: none"
+        />
+      </div>
+
+      <!-- Recipe count -->
+      <div class="recipe-count" id="recipe-count">Recipes: 0</div>
+
+      <!-- Top-right: Courses filter -->
+      <div class="top-right-controls">
+        <select
+          id="course-filter"
+          class="course-filter"
+          aria-label="Filter by course"
+        >
+          <option value="">Courses</option>
+          <option value="Burgers">Burgers</option>
+          <option value="Desserts">Desserts</option>
+          <option value="Dressings/Marinades/Sauces/Seasonings">
+            Dressings/Marinades/Sauces/Seasonings
+          </option>
+          <option value="Main">Main</option>
+          <option value="Salads">Salads</option>
+          <option value="Soups/Stews">Soups/Stews</option>
+          <option value="Sandwiches/Subs/Wraps">Sandwiches/Subs/Wraps</option>
+        </select>
+        <button
+          id="course-hamburger"
+          class="course-hamburger"
+          aria-label="Open courses menu"
+          aria-expanded="false"
+        >
+          ☰
+        </button>
+        <div
+          id="course-menu"
+          class="course-menu"
+          role="menu"
+          aria-hidden="true"
+        ></div>
+      </div>
+
+      <!-- Modal: recipe details -->
+      <div class="modal" id="recipe-modal" role="dialog" aria-hidden="true">
+        <div class="modal-backdrop" data-action="close"></div>
+        <div class="modal-panel" role="document">
+          <button class="modal-close" aria-label="Close">✕</button>
+          <div class="modal-body">
+            <header class="modal-header">
+              <img id="modal-image" alt="Recipe image" />
+              <div class="modal-meta">
+                <h2 id="modal-title"></h2>
+                <p id="modal-description" class="muted"></p>
+                <div id="modal-tags" class="tags"></div>
+              </div>
+            </header>
+            <section class="modal-content-grid">
+              <div class="col left">
+                <h3>Ingredients</h3>
+                <ul id="modal-ingredients"></ul>
+                <h4>Tips</h4>
+                <ul id="modal-tips"></ul>
+              </div>
+              <div class="col right">
+                <h3>Directions</h3>
+                <ol id="modal-directions"></ol>
+                <h4>Nutrition</h4>
+                <div id="modal-nutrition"></div>
+                <h4>Times</h4>
+                <div id="modal-times"></div>
+              </div>
+            </section>
+            <footer class="modal-footer">
+              <small id="modal-notes"></small>
+            </footer>
+          </div>
+        </div>
+      </div>
+    </main>
+
+    <script src="script.js"></script>
+  </body>
+</html>
