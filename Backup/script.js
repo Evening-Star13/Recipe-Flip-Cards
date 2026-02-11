@@ -11,12 +11,18 @@ document.addEventListener("DOMContentLoaded", () => {
   const modalDirections = document.getElementById("modal-directions");
   const modalTips = document.getElementById("modal-tips");
   const modalNutrition = document.getElementById("modal-nutrition");
+  const modalTimes = document.getElementById("modal-times");
   const modalNotes = document.getElementById("modal-notes");
 
   let recipes = [];
   let cards = [];
   let currentTopIndex = 0;
   let isAnimating = false;
+
+  // Detect if device supports touch
+  const isTouchDevice =
+    "ontouchstart" in window || navigator.maxTouchPoints > 0;
+  let lastTouchTime = 0;
 
   const colors = ["blue", "green", "magenta"];
 
@@ -29,7 +35,11 @@ document.addEventListener("DOMContentLoaded", () => {
     card.setAttribute("aria-label", recipe.name || "Recipe");
 
     // only show name + image + times on card
-    const times = `Prep: ${recipe.prepTime || "-"}m | Cook: ${recipe.cookTime || "-"}m | Total: ${(recipe.prepTime || 0) + (recipe.cookTime || 0) + (recipe.additionalTime || 0)}m`;
+    const prepTime = recipe.prepTime || 0;
+    const cookTime = recipe.cookTime || 0;
+    const additionalTime = recipe.additionalTime || 0;
+    const totalTime = prepTime + cookTime + additionalTime;
+    const times = `Prep: ${formatTime(prepTime)} | Cook: ${formatTime(cookTime)} | Add'l: ${formatTime(additionalTime)} | Total: ${formatTime(totalTime)}`;
     card.innerHTML = `
       <img class="card-image" src="${recipe.image || ""}" alt="${escapeHtml(recipe.name)}" />
       <div class="card-title">${escapeHtml(recipe.name)}</div>
@@ -41,23 +51,72 @@ document.addEventListener("DOMContentLoaded", () => {
     // corner navigation
     const prevCorner = card.querySelector(".prev-corner");
     const nextCorner = card.querySelector(".next-corner");
-    prevCorner &&
-      prevCorner.addEventListener("click", (e) => {
-        e.stopPropagation();
-        goPrev();
-      });
-    nextCorner &&
-      nextCorner.addEventListener("click", (e) => {
-        e.stopPropagation();
-        goNext();
-      });
+
+    if (isTouchDevice) {
+      // Touch devices: only use touch events
+      prevCorner &&
+        prevCorner.addEventListener(
+          "touchstart",
+          (e) => {
+            e.stopPropagation();
+            if (!isAnimating) {
+              lastTouchTime = Date.now();
+              goPrev();
+            }
+          },
+          { passive: true },
+        );
+
+      nextCorner &&
+        nextCorner.addEventListener(
+          "touchstart",
+          (e) => {
+            e.stopPropagation();
+            if (!isAnimating) {
+              lastTouchTime = Date.now();
+              goNext();
+            }
+          },
+          { passive: true },
+        );
+    } else {
+      // Non-touch devices: use click events
+      prevCorner &&
+        prevCorner.addEventListener("click", (e) => {
+          e.stopPropagation();
+          goPrev();
+        });
+
+      nextCorner &&
+        nextCorner.addEventListener("click", (e) => {
+          e.stopPropagation();
+          goNext();
+        });
+    }
 
     // open modal on center click
-    card.addEventListener("click", (e) => {
-      if (e.target.closest(".card-corner")) return; // ignore corners
-      const idx = Number(card.getAttribute("data-index"));
-      if (idx === currentTopIndex) openModal(recipe);
-    });
+    if (isTouchDevice) {
+      card.addEventListener(
+        "touchstart",
+        (e) => {
+          if (e.target.closest(".card-corner")) return;
+          const idx = Number(card.getAttribute("data-index"));
+          if (idx === currentTopIndex && !isAnimating) {
+            lastTouchTime = Date.now();
+            openModal(recipe);
+          }
+        },
+        { passive: true },
+      );
+    } else {
+      card.addEventListener("click", (e) => {
+        if (e.target.closest(".card-corner")) return;
+        const idx = Number(card.getAttribute("data-index"));
+        if (idx === currentTopIndex) {
+          openModal(recipe);
+        }
+      });
+    }
 
     return card;
   }
@@ -67,6 +126,19 @@ document.addEventListener("DOMContentLoaded", () => {
       .replace(/&/g, "&amp;")
       .replace(/</g, "&lt;")
       .replace(/>/g, "&gt;");
+  }
+
+  function formatTime(minutes) {
+    if (!minutes || minutes === 0) return "0m";
+    const hours = Math.floor(minutes / 60);
+    const mins = minutes % 60;
+    if (hours > 0 && mins > 0) {
+      return `${hours}h ${mins}m`;
+    } else if (hours > 0) {
+      return `${hours}h`;
+    } else {
+      return `${mins}m`;
+    }
   }
 
   function setCardOrder() {
@@ -301,7 +373,6 @@ document.addEventListener("DOMContentLoaded", () => {
   function goNext() {
     if (isAnimating || cards.length <= 1) return;
     isAnimating = true;
-    container.style.pointerEvents = "none";
 
     const currentCard = cards[currentTopIndex];
     const nextIndex = (currentTopIndex + 1) % cards.length;
@@ -316,18 +387,16 @@ document.addEventListener("DOMContentLoaded", () => {
       nextCard.classList.remove("flip-in");
       currentTopIndex = nextIndex;
       setCardOrder();
-      container.style.pointerEvents = "auto";
       isAnimating = false;
     };
 
-    // wait for animation end (360ms)
-    setTimeout(cleanup, 380);
+    // wait for animation end (360ms) + small buffer
+    setTimeout(cleanup, 400);
   }
 
   function goPrev() {
     if (isAnimating || cards.length <= 1) return;
     isAnimating = true;
-    container.style.pointerEvents = "none";
 
     const currentCard = cards[currentTopIndex];
     const prevIndex = (currentTopIndex - 1 + cards.length) % cards.length;
@@ -342,11 +411,10 @@ document.addEventListener("DOMContentLoaded", () => {
       currentCard.classList.remove("flip-out");
       currentTopIndex = prevIndex;
       setCardOrder();
-      container.style.pointerEvents = "auto";
       isAnimating = false;
     };
 
-    setTimeout(cleanup, 380);
+    setTimeout(cleanup, 400);
   }
 
   function openModal(recipe) {
@@ -398,6 +466,20 @@ document.addEventListener("DOMContentLoaded", () => {
     ];
     modalNutrition.textContent = nutritionInfo.join(" • ");
 
+    // times (prep, cook, additional, total)
+    modalTimes.innerHTML = "";
+    const prepTime = recipe.prepTime || 0;
+    const cookTime = recipe.cookTime || 0;
+    const additionalTime = recipe.additionalTime || 0;
+    const totalTime = prepTime + cookTime + additionalTime;
+    const timesInfo = [
+      `Prep: ${formatTime(prepTime)}`,
+      `Cook: ${formatTime(cookTime)}`,
+      `Additional: ${formatTime(additionalTime)}`,
+      `Total: ${formatTime(totalTime)}`,
+    ];
+    modalTimes.textContent = timesInfo.join(" • ");
+
     modalNotes.textContent = recipe.notes || "";
 
     // focus
@@ -409,13 +491,31 @@ document.addEventListener("DOMContentLoaded", () => {
   }
 
   // modal events
-  modal.addEventListener("click", (e) => {
-    if (
-      e.target.dataset.action === "close" ||
-      e.target.classList.contains("modal-close")
-    )
-      closeModal();
-  });
+  if (isTouchDevice) {
+    modal.addEventListener(
+      "touchstart",
+      (e) => {
+        if (
+          e.target.dataset.action === "close" ||
+          e.target.classList.contains("modal-close")
+        ) {
+          if (!isAnimating) {
+            lastTouchTime = Date.now();
+            closeModal();
+          }
+        }
+      },
+      { passive: true },
+    );
+  } else {
+    modal.addEventListener("click", (e) => {
+      if (
+        e.target.dataset.action === "close" ||
+        e.target.classList.contains("modal-close")
+      )
+        closeModal();
+    });
+  }
 
   document.addEventListener("keydown", (e) => {
     if (e.key === "Escape") closeModal();
@@ -434,16 +534,45 @@ document.addEventListener("DOMContentLoaded", () => {
   });
 
   // nav buttons
-  prevBtn &&
-    prevBtn.addEventListener("click", (e) => {
-      e.stopPropagation();
-      goPrev();
-    });
-  nextBtn &&
-    nextBtn.addEventListener("click", (e) => {
-      e.stopPropagation();
-      goNext();
-    });
+  if (isTouchDevice) {
+    prevBtn &&
+      prevBtn.addEventListener(
+        "touchstart",
+        (e) => {
+          e.stopPropagation();
+          if (!isAnimating) {
+            lastTouchTime = Date.now();
+            goPrev();
+          }
+        },
+        { passive: true },
+      );
+
+    nextBtn &&
+      nextBtn.addEventListener(
+        "touchstart",
+        (e) => {
+          e.stopPropagation();
+          if (!isAnimating) {
+            lastTouchTime = Date.now();
+            goNext();
+          }
+        },
+        { passive: true },
+      );
+  } else {
+    prevBtn &&
+      prevBtn.addEventListener("click", (e) => {
+        e.stopPropagation();
+        goPrev();
+      });
+
+    nextBtn &&
+      nextBtn.addEventListener("click", (e) => {
+        e.stopPropagation();
+        goNext();
+      });
+  }
 
   // fetch bundled file first, otherwise try backup then prompt manual load
   fetch("my-recipes.json")
