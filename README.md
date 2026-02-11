@@ -17,6 +17,7 @@ Recipe Flip Cards is a vanilla HTML5, CSS3, and JavaScript web application desig
 ## Features
 
 ### Card Display
+
 - **Recipe Image**: High-quality recipe image at the top of each card
 - **Recipe Name**: Centered recipe title
 - **Cooking Times**: Displays Prep, Cook, Additional, and Total times (automatically formatted to hours and minutes when needed)
@@ -24,16 +25,19 @@ Recipe Flip Cards is a vanilla HTML5, CSS3, and JavaScript web application desig
 - **Responsive Layout**: Images scale properly and don't distort
 
 ### Navigation
+
 - **Corner Buttons**: Previous (◀) and Next (▶) buttons in the corners of each card
 - **Overlay Buttons**: Additional navigation buttons at the bottom of the card container
-- **Keyboard Support**: 
+- **Keyboard Support**:
   - Arrow Right: Next recipe
   - Arrow Left: Previous recipe
   - Space/Enter: Advance to next recipe
   - Escape: Close modal
 
 ### Modal Details
+
 When you click on a recipe card, a detailed modal popup opens showing:
+
 - **Header Section**: Recipe image, title, description, and tags
 - **Left Column**:
   - Ingredients list
@@ -45,11 +49,13 @@ When you click on a recipe card, a detailed modal popup opens showing:
 - **Footer**: Additional notes about the recipe
 
 ### Filtering
+
 - **Course Filter**: Select from dropdown menu to view recipes by category
 - **Hamburger Menu**: On screens smaller than 800px, the course filter converts to a hamburger menu with expandable options
 - **Recipe Count**: Shows how many recipes match the current filter
 
 ### Recipe Management
+
 - **Load Recipes**: Click to load a `my-recipes.json` file from your computer
 - **Delete All Recipes**: Clears all loaded recipes from memory and the display
 - **Automatic Loading**: App automatically attempts to load recipes from:
@@ -60,6 +66,7 @@ When you click on a recipe card, a detailed modal popup opens showing:
 ## Getting Started
 
 ### Requirements
+
 - Modern web browser (Chrome, Firefox, Safari, Edge)
 - JavaScript enabled
 - JSON file containing recipes (see Data Format section)
@@ -94,7 +101,7 @@ The `my-recipes.json` file should be an array of recipe objects with the followi
     "name": "Grilled Cheese Sandwich",
     "description": "A classic crispy grilled cheese with melted cheese",
     "course": "Sandwiches/Subs/Wraps",
-    "image": "data:image/jpeg;base64,....." ,
+    "image": "data:image/jpeg;base64,.....",
     "prepTime": 5,
     "cookTime": 10,
     "additionalTime": 0,
@@ -126,25 +133,25 @@ The `my-recipes.json` file should be an array of recipe objects with the followi
 
 ### Field Descriptions
 
-| Field | Type | Required | Description |
-|-------|------|----------|-------------|
-| `name` | String | Yes | Recipe title |
-| `description` | String | No | Short description of the recipe |
-| `course` | String | Yes | Category (used for filtering) |
-| `image` | String | No | Base64 encoded image or image URL |
-| `prepTime` | Number | No | Prep time in minutes (defaults to 0) |
-| `cookTime` | Number | No | Cook time in minutes (defaults to 0) |
-| `additionalTime` | Number | No | Additional time (baking, resting) in minutes (defaults to 0) |
-| `servings` | Number | No | Number of servings |
-| `ingredients` | Array | No | List of ingredients |
-| `directions` | Array | No | Step-by-step cooking instructions |
-| `tipsAndTricks` | Array | No | Cooking tips and variations |
-| `tags` | Array | No | Recipe tags for categorization |
-| `calories` | Number | No | Calories per serving |
-| `protein` | Number | No | Protein in grams |
-| `carbs` | Number | No | Carbohydrates in grams |
-| `fat` | Number | No | Fat in grams |
-| `notes` | String | No | Additional notes about the recipe |
+| Field            | Type   | Required | Description                                                  |
+| ---------------- | ------ | -------- | ------------------------------------------------------------ |
+| `name`           | String | Yes      | Recipe title                                                 |
+| `description`    | String | No       | Short description of the recipe                              |
+| `course`         | String | Yes      | Category (used for filtering)                                |
+| `image`          | String | No       | Base64 encoded image or image URL                            |
+| `prepTime`       | Number | No       | Prep time in minutes (defaults to 0)                         |
+| `cookTime`       | Number | No       | Cook time in minutes (defaults to 0)                         |
+| `additionalTime` | Number | No       | Additional time (baking, resting) in minutes (defaults to 0) |
+| `servings`       | Number | No       | Number of servings                                           |
+| `ingredients`    | Array  | No       | List of ingredients                                          |
+| `directions`     | Array  | No       | Step-by-step cooking instructions                            |
+| `tipsAndTricks`  | Array  | No       | Cooking tips and variations                                  |
+| `tags`           | Array  | No       | Recipe tags for categorization                               |
+| `calories`       | Number | No       | Calories per serving                                         |
+| `protein`        | Number | No       | Protein in grams                                             |
+| `carbs`          | Number | No       | Carbohydrates in grams                                       |
+| `fat`            | Number | No       | Fat in grams                                                 |
+| `notes`          | String | No       | Additional notes about the recipe                            |
 
 ## Time Formatting
 
@@ -163,13 +170,16 @@ Missing time values default to "0m" to clearly show all cooking phases.
 The application uses a cohesive dark theme with CSS custom properties defined in `:root`:
 
 ### Primary Colors
+
 - **Dark Blue**: `#1a2a6c` - Main background
 - **Dark Slate**: `#2c3e50` - Secondary background
 - **Bright Blue**: `#2989d8` - Button accents
 - **Magenta**: `#c4309e` - Delete button accent
 
 ### Opacity Values
+
 All opacity values are customizable via CSS variables for easy theme modifications:
+
 - High opacity (0.95) for primary text
 - Medium opacity (0.8) for secondary text
 - Low opacity (0.1) for subtle borders
@@ -193,17 +203,17 @@ Change these values to customize the entire app's appearance.
 
 ### Core Functions
 
-| Function | Purpose |
-|----------|---------|
-| `createCard(recipe, index)` | Creates a DOM card element from recipe data |
-| `renderCards(list)` | Clears existing cards and renders a new list |
-| `goNext()` | Flip to the next card with animation |
-| `goPrev()` | Flip to the previous card with animation |
-| `openModal(recipe)` | Open detailed recipe modal |
-| `closeModal()` | Close the recipe modal |
-| `formatTime(minutes)` | Convert minutes to "Xh Ym" or "Xm" format |
-| `populateCourseFilter()` | Dynamically populate course dropdown |
-| `updateRecipeCount()` | Update the recipe count display |
+| Function                    | Purpose                                      |
+| --------------------------- | -------------------------------------------- |
+| `createCard(recipe, index)` | Creates a DOM card element from recipe data  |
+| `renderCards(list)`         | Clears existing cards and renders a new list |
+| `goNext()`                  | Flip to the next card with animation         |
+| `goPrev()`                  | Flip to the previous card with animation     |
+| `openModal(recipe)`         | Open detailed recipe modal                   |
+| `closeModal()`              | Close the recipe modal                       |
+| `formatTime(minutes)`       | Convert minutes to "Xh Ym" or "Xm" format    |
+| `populateCourseFilter()`    | Dynamically populate course dropdown         |
+| `updateRecipeCount()`       | Update the recipe count display              |
 
 ## Browser Compatibility
 
@@ -219,6 +229,7 @@ Change these values to customize the entire app's appearance.
 - **Tablet/Mobile (<800px)**: Course filter converts to hamburger menu
 
 Card dimensions:
+
 - Default: 300px × 500px
 - Extra small screens (<350px): 280px × 470px
 
@@ -233,6 +244,7 @@ Card dimensions:
 ## Local Storage Considerations
 
 The application currently does **not** use local storage. Recipes must be:
+
 1. Loaded from the filesystem via the "Load recipes" button
 2. Automatically loaded from `my-recipes.json` or `Backup/my-recipes.json` if present
 
@@ -248,22 +260,26 @@ If you want to persist recipes between sessions, consider using the browser's lo
 ## Troubleshooting
 
 ### Recipes won't load
+
 - Ensure `my-recipes.json` is in the same directory as `index.html`
 - Check the browser console (F12) for error messages
 - Try using "Load recipes" button to manually select your file
 - Verify JSON file is valid (use jsonlint.com)
 
 ### Cards not displaying properly
+
 - Clear browser cache (Ctrl+Shift+Delete)
 - Check that CSS file is loading properly
 - Ensure images in JSON are valid base64 or URLs
 
 ### Modal not opening
+
 - Ensure you're clicking on the card itself, not the corner buttons
 - Try pressing Escape and clicking again
 - Check browser console for JavaScript errors
 
 ### Animations are choppy
+
 - Ensure hardware acceleration is enabled in browser settings
 - Close other resource-intensive applications
 - Try a different browser
